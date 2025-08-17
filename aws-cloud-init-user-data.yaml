@@ -1,0 +1,13 @@
+
+#cloud-config
+package_update: true
+runcmd:
+  - apt-get update
+  - apt-get install -y curl ca-certificates gnupg lsb-release
+  - curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+  - distribution=$(. /etc/os-release;echo $ID$VERSION_ID) && curl -fsSL https://nvidia.github.io/libnvidia-container/$distribution/libnvidia-container.list | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+  - apt-get update && apt-get install -y docker.io docker-compose-plugin nvidia-container-toolkit
+  - nvidia-ctk runtime configure --runtime=docker
+  - systemctl restart docker
+  - mkdir -p /opt/veo3 && cd /opt/veo3
+  - echo "Upload project files to /opt/veo3 then run: docker compose build && docker compose up -d" > /opt/veo3/README_FIRST.txt
